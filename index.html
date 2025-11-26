@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Core Vocabulary Set 4: Spelling Practice</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Load Inter Font */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        /* Load Noto Sans KR, SC fonts for multilingual support */
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap');
+        
+        body {
+            font-family: 'Inter', 'Noto Sans KR', 'Noto Sans SC', sans-serif;
+        }
+
+        /* Styles for 3D flip effect */
+        .card-container {
+            perspective: 1000px; /* Perspective for 3D effect */
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.7s;
+            transform-style: preserve-3d;
+        }
+
+        /* Flip the card 180 degrees on the Y-axis when 'is-flipped' class is added */
+        .card-container.is-flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-front,
+        .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden; /* Safari */
+            backface-visibility: hidden; /* Hide the back side */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 1.5rem; /* 24px */
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            padding: 2rem; /* 32px */
+        }
+
+        .card-front {
+            background-color: white;
+            color: #111827; /* gray-900 */
+        }
+
+        .card-back {
+            background-color: #4B5563; /* gray-600 */
+            color: white;
+            transform: rotateY(180deg); /* Pre-rotate the back side */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col justify-center items-center p-4">
+
+    <div class="w-full max-w-md mx-auto">
+        <h1 class="text-3xl font-bold text-center text-gray-800 mb-6">
+            Core Vocabulary Set 4: Spelling Practice
+        </h1>
+
+        <!-- Flashcard Container -->
+        <div id="flashcard-container" class="card-container w-full h-64 md:h-80 rounded-3xl cursor-pointer">
+            <div id="flashcard-inner" class="card-inner w-full h-full">
+                
+                <!-- Card Front (Translations: Korean, Mandarin) - NEW FRONT -->
+                <div class="card-front">
+                    <div id="card-front-content" class="text-left w-full space-y-4">
+                        <h2 class="text-xl font-bold text-center mb-4 text-gray-800">
+                            What is the English word for these translations?
+                        </h2>
+                        <div class="text-2xl">
+                            <span class="font-semibold">🇰🇷 Korean:</span>
+                            <span id="front-korean-word"></span>
+                        </div>
+                        <div class="text-2xl">
+                            <span class="font-semibold">🇨🇳 Mandarin:</span>
+                            <span id="front-mandarin-word"></span>
+                        </div>
+                        <p class="text-gray-500 mt-4 text-lg text-center">
+                            (Click to reveal English word)
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Card Back (English Word) - NEW BACK -->
+                <div class="card-back">
+                    <div id="card-back-content" class="text-center">
+                        <h2 id="back-english-word" class="text-4xl md:text-5xl font-bold break-all">
+                            DECADE
+                        </h2>
+                        <p class="text-white mt-4 text-lg">
+                            (English Answer)
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card Counter -->
+        <div id="card-counter" class="text-center text-gray-600 mt-4 text-lg font-medium">
+            Card 1 / 55
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="flex justify-between mt-6 space-x-4">
+            <button id="prev-btn" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-3 px-6 rounded-lg shadow transition-colors duration-200">
+                Previous
+            </button>
+            <button id="next-btn" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg shadow transition-colors duration-200">
+                Next
+            </button>
+        </div>
+
+        <!-- Shuffle Button -->
+        <div class="mt-4">
+            <button id="shuffle-btn" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg shadow transition-colors duration-200">
+                Shuffle Cards
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Vocabulary list data (Set 4: New Core Vocabulary)
+        const vocabulary = [
+            { english: "decade", korean: "10년, 십년", mandarin: "十年 (shí nián)" },
+            { english: "delete", korean: "삭제하다", mandarin: "删除 (shān chú)" },
+            { english: "excuse", korean: "변명하다, 용서하다", mandarin: "借口 (jiè kǒu)" },
+            { english: "exhale", korean: "숨을 내쉬다", mandarin: "呼气 (hū qì)" },
+            { english: "explode", korean: "폭발하다", mandarin: "爆炸 (bào zhà)" },
+            { english: "include", korean: "포함하다", mandarin: "包括 (bāo kuò)" },
+            { english: "invite", korean: "초대하다", mandarin: "邀请 (yāo qǐng)" },
+            { english: "mistake", korean: "실수", mandarin: "错误 (cuò wù)" },
+            { english: "paste", korean: "붙이다", mandarin: "粘贴 (zhān tiē)" },
+            { english: "promote", korean: "승진시키다, 홍보하다", mandarin: "促进 (cù jìn)" },
+            { english: "propse", korean: "제안하다", mandarin: "提议 (tí yì)" },
+            { english: "provide", korean: "제공하다", mandarin: "提供 (tí gòng)" },
+            { english: "refuse", korean: "거절하다", mandarin: "拒绝 (jù jué)" },
+            { english: "taste", korean: "맛보다, 맛", mandarin: "味道 (wèi dào)" },
+            { english: "waste", korean: "낭비하다, 쓰레기", mandarin: "浪费 (làng fèi)" },
+            { english: "bridge", korean: "다리", mandarin: "桥 (qiáo)" },
+            { english: "change", korean: "변화시키다, 변화", mandarin: "改变 (gǎi biàn)" },
+            { english: "cringe", korean: "움츠리다, 민망하다", mandarin: "畏缩 (wèi suō)" },
+            { english: "gentle", korean: "온화한, 부드러운", mandarin: "温和的 (wēn hé de)" },
+            { english: "guest", korean: "손님", mandarin: "客人 (kè rén)" },
+            { english: "guide", korean: "안내하다, 안내자", mandarin: "指导 (zhǐ dǎo)" },
+            { english: "guilty", korean: "유죄의, 죄책감을 느끼는", mandarin: "有罪的 (yǒu zuì de)" },
+            { english: "guy", korean: "남자, 사람", mandarin: "家伙 (jiā huo)" },
+            { english: "judge", korean: "판단하다, 재판관", mandarin: "判断 (pàn duàn)" },
+            { english: "magic", korean: "마법", mandarin: "魔法 (mó fǎ)" },
+            { english: "pledge", korean: "맹세하다", mandarin: "保证 (bǎo zhèng)" },
+            { english: "plunge", korean: "뛰어들다, 급락하다", mandarin: "投入 (tóu rù)" },
+            { english: "sponge", korean: "스펀지", mandarin: "海绵 (hǎi mián)" },
+            { english: "tragic", korean: "비극적인", mandarin: "悲剧的 (bēi jù de)" },
+            { english: "trudge", korean: "터벅터벅 걷다", mandarin: "跋涉 (bá shè)" },
+            { english: "phonics", korean: "파닉스, 발음 학습법", mandarin: "语音 (yǔ yīn)" },
+            { english: "catch", korean: "잡다", mandarin: "抓住 (zhuā zhù)" },
+            { english: "crutches", korean: "목발", mandarin: "拐杖 (guǎi zhàng)" },
+            { english: "enough", korean: "충분한", mandarin: "足够 (zú gòu)" },
+            { english: "graphic(s)", korean: "그래픽, 도표", mandarin: "图形的 (tú xíng de)" },
+            { english: "laugh", korean: "웃다", mandarin: "笑 (xiào)" },
+            { english: "rough", korean: "거친, 힘든", mandarin: "粗糙的 (cū cāo de)" },
+            { english: "scratch", korean: "긁다", mandarin: "抓挠 (zhuā náo)" },
+            { english: "sketch", korean: "스케치하다, 밑그림", mandarin: "草图 (cǎo tú)" },
+            { english: "snatch", korean: "잡아채다", mandarin: "抢夺 (qiǎng duó)" },
+            { english: "stitch(es)", korean: "바늘땀, 봉합하다", mandarin: "针脚 (zhēn jiǎo)" },
+            { english: "stretch", korean: "늘리다, 기지개를 켜다", mandarin: "伸展 (shēn zhǎn)" },
+            { english: "tough", korean: "힘든, 단단한", mandarin: "坚韧的 (jiān rèn de)" },
+            { english: "trophy", korean: "트로피", mandarin: "奖杯 (jiǎng bēi)" },
+            { english: "witch", korean: "마녀", mandarin: "女巫 (nǚ wū)" },
+            { english: "Able", korean: "~할 수 있는", mandarin: "能够 (néng gòu)" },
+            { english: "Baby", korean: "아기", mandarin: "婴儿 (yīng ér)" },
+            { english: "Basic", korean: "기본적인", mandarin: "基本的 (jī běn de)" },
+            { english: "Craters", korean: "분화구", mandarin: "陨石坑 (yǔn shí kēng)" },
+            { english: "Crazy", korean: "미친, 열광적인", mandarin: "疯狂的 (fēng kuáng de)" },
+            { english: "Fable", korean: "우화", mandarin: "寓言 (yù yán)" },
+            { english: "Gravy", korean: "육즙 소스", mandarin: "肉汁 (ròu zhī)" },
+            { english: "Ladle", korean: "국자", mandarin: "长柄勺 (cháng bǐng sháo)" },
+            { english: "Lady", korean: "숙녀", mandarin: "女士 (nǚ shì)" },
+            { english: "Later", korean: "나중에", mandarin: "稍后 (shāo hòu)" },
+            { english: "Lazy", korean: "게으른", mandarin: "懒惰的 (lǎn duò de)" },
+            { english: "Paper", korean: "종이", mandarin: "纸 (zhǐ)" },
+            { english: "Stable", korean: "안정된, 마구간", mandarin: "稳定的 (wěn dìng de)" },
+            { english: "Staple", korean: "스테이플러, 주요 상품", mandarin: "主要产品 (zhǔ yào chǎn pǐn)" },
+            { english: "Table", korean: "테이블, 표", mandarin: "桌子 (zhuō zi)" }
+        ];
+
+        let currentCardIndex = 0;
+        let shuffledVocabulary = [...vocabulary]; // Clone the original array
+
+        // Get DOM elements
+        const cardContainer = document.getElementById('flashcard-container');
+        
+        // --- NEW IDs for Reversed Content ---
+        // Front elements (now translations/prompt)
+        const frontKoreanEl = document.getElementById('front-korean-word');
+        const frontMandarinEl = document.getElementById('front-mandarin-word');
+        
+        // Back element (now English answer)
+        const backEnglishEl = document.getElementById('back-english-word');
+        // ------------------------------------
+
+        const cardCounterEl = document.getElementById('card-counter');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const shuffleBtn = document.getElementById('shuffle-btn');
+
+        // Function to load card content
+        function loadCard(index) {
+            if (index < 0 || index >= shuffledVocabulary.length) return;
+
+            currentCardIndex = index;
+            const cardData = shuffledVocabulary[index];
+
+            // Card Front (Translations/Prompt)
+            frontKoreanEl.textContent = cardData.korean;
+            frontMandarinEl.textContent = cardData.mandarin;
+            
+            // Card Back (English Word/Answer)
+            backEnglishEl.textContent = cardData.english;
+
+            // Update counter 
+            cardCounterEl.textContent = `Card ${index + 1} / ${shuffledVocabulary.length}`;
+
+            // Reset card to front face
+            cardContainer.classList.remove('is-flipped');
+        }
+
+        // Function to flip card
+        function flipCard() {
+            cardContainer.classList.toggle('is-flipped');
+        }
+
+        // Show next card
+        function nextCard() {
+            const nextIndex = (currentCardIndex + 1) % shuffledVocabulary.length;
+            loadCard(nextIndex);
+        }
+
+        // Show previous card
+        function prevCard() {
+            const prevIndex = (currentCardIndex - 1 + shuffledVocabulary.length) % shuffledVocabulary.length;
+            loadCard(prevIndex);
+        }
+
+        // Shuffle cards (Fisher-Yates algorithm)
+        function shuffleCards() {
+            let m = shuffledVocabulary.length, t, i;
+
+            // While there remain elements to shuffle
+            while (m) {
+                // Pick a remaining element
+                i = Math.floor(Math.random() * m--);
+
+                // And swap it with the current element
+                t = shuffledVocabulary[m];
+                shuffledVocabulary[m] = shuffledVocabulary[i];
+                shuffledVocabulary[i] = t;
+            }
+            
+            // Reset to the first card after shuffling
+            loadCard(0);
+        }
+
+        // Event Listeners
+        cardContainer.addEventListener('click', flipCard);
+        nextBtn.addEventListener('click', nextCard);
+        prevBtn.addEventListener('click', prevCard);
+        shuffleBtn.addEventListener('click', shuffleCards);
+
+        // On page load, shuffle and display the first card
+        shuffleCards();
+        loadCard(0);
+    </script>
+</body>
+</html>
